@@ -5,6 +5,7 @@ import com.streamhub.provider.StreamingProvider;
 import com.streamhub.provider.amazon.AmazonSession;
 import com.streamhub.provider.hbo.HBOSession;
 import com.streamhub.provider.netflix.NetflixSession;
+import com.streamhub.provider.netflix.VideoQuality;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -42,7 +43,8 @@ class StreamingServiceTest {
 
     @Test
     void shouldStartStreamingWithNetflixProvider() {
-        StreamingSession session = new NetflixSession("WITCHER-001", "The Witcher", "geralt-of-rivia");
+        // Netflix requires quality parameter
+        StreamingSession session = new NetflixSession("WITCHER-001", "The Witcher", "geralt-of-rivia", VideoQuality.UHD_4K);
 
         String sessionId = streamingService.startStreaming("netflix", session);
 
@@ -71,7 +73,8 @@ class StreamingServiceTest {
 
     @Test
     void shouldThrowExceptionWhenProviderIdIsNull() {
-        StreamingSession session = new NetflixSession("SW-002", "Andor", "cassian-andor");
+        // Netflix requires quality parameter
+        StreamingSession session = new NetflixSession("SW-002", "Andor", "cassian-andor", VideoQuality.HD);
 
         assertThatThrownBy(() -> streamingService.startStreaming(null, session))
                 .isInstanceOf(NullPointerException.class)

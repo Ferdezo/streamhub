@@ -8,6 +8,7 @@ import com.streamhub.provider.hbo.HBOMaxIntegration;
 import com.streamhub.provider.hbo.HBOSession;
 import com.streamhub.provider.netflix.NetflixIntegration;
 import com.streamhub.provider.netflix.NetflixSession;
+import com.streamhub.provider.netflix.VideoQuality;
 import com.streamhub.service.StreamingService;
 
 import java.util.Map;
@@ -23,8 +24,8 @@ public class StreamHubApplication {
 
         StreamingService streamingService = new StreamingService(providers);
 
-        // Each provider uses its own session type
-        StreamingSession witcher = new NetflixSession("WT-001", "Witcher", "lambert");
+        // Netflix now requires quality parameter
+        StreamingSession witcher = new NetflixSession("WT-001", "Witcher", "lambert", VideoQuality.UHD_4K);
         streamingService.startStreaming("netflix", witcher);
 
         StreamingSession gameOfThrones = new HBOSession("GOT-001", "Game of Thrones", "a-user-has-no-name");

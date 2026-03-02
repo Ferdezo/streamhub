@@ -2,12 +2,13 @@ import React, { useState, useEffect } from 'react';
 
 const API_BASE = 'http://localhost:8080/api';
 
-
+// Netflix-specific: displays quality (other providers don't have this)
 const SessionInfoNetflix = ({ result, userId }) => (
     <div className="session-info">
         <p><strong>Session ID:</strong> {result.sessionId}</p>
         <p><strong>Title:</strong> {result.title}</p>
         <p><strong>User:</strong> {userId}</p>
+        <p><strong>Quality:</strong> {result.quality || 'HD'}</p>
     </div>
 );
 
@@ -42,6 +43,7 @@ function App() {
     const [selectedProvider, setSelectedProvider] = useState('all');
     const [userId, setUserId] = useState('geralt-of-rivia');
     const [player, setPlayer] = useState(null);
+    const [netflixQuality, setNetflixQuality] = useState('HD');  // Netflix-specific state
 
     useEffect(() => {
         fetch(`${API_BASE}/providers`)
@@ -61,16 +63,23 @@ function App() {
         const provider = providers.find(p => p.id === content.provider);
         setPlayer({ status: 'connecting', content, provider });
 
+        const requestBody = {
+            provider: content.provider,
+            contentId: content.contentId,
+            title: content.title,
+            userId
+        };
+
+        // Netflix-specific: include quality in request
+        if (content.provider === 'netflix') {
+            requestBody.quality = netflixQuality;
+        }
+
         try {
             const response = await fetch(`${API_BASE}/play`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    provider: content.provider,
-                    contentId: content.contentId,
-                    title: content.title,
-                    userId
-                })
+                body: JSON.stringify(requestBody)
             });
 
             const result = await response.json();
@@ -138,6 +147,21 @@ function App() {
                                         <h3>{content.title}</h3>
                                         <span className="provider-tag">{provider?.name}</span>
                                     </div>
+                                    {/* Netflix-specific: quality selector */}
+                                    {content.provider === 'netflix' && (
+                                        <div className="quality-selector">
+                                            <label>Quality:</label>
+                                            <select
+                                                value={netflixQuality}
+                                                onChange={e => setNetflixQuality(e.target.value)}
+                                            >
+                                                <option value="SD">SD</option>
+                                                <option value="HD">HD</option>
+                                                <option value="FULL_HD">Full HD</option>
+                                                <option value="UHD_4K">4K UHD</option>
+                                            </select>
+                                        </div>
+                                    )}
                                     <div className="card-actions">
                                         <button
                                             className="play-btn"

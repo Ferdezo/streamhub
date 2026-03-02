@@ -14,8 +14,8 @@ public class NetflixIntegration implements StreamingProvider {
     @Override
     public String startSession(StreamingSession session) {
         log.info("Starting streaming session for {} on Netflix...", session.title());
-        log.debug("Netflix session details - contentId: {}, userId: {}",
-                session.contentId(), session.userId());
+        log.debug("Netflix session details - contentId: {}, userId: {}, quality: {}",
+                session.contentId(), session.userId(), session.quality());
 
         String sessionId = "NETFLIX-" + UUID.randomUUID().toString().substring(0, 5).toUpperCase();
         log.info("Session started: {}", sessionId);
