@@ -1,9 +1,5 @@
 package com.streamhub.web.dto;
 
-public record PlayRequest(
-        String provider,
-        String contentId,
-        String title,
-        String userId,
-        String quality
-) {}
+import com.streamhub.model.StreamingSession;
+
+public record PlayRequest(StreamingSession session) {}

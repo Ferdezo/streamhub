@@ -1,10 +1,6 @@
 package com.streamhub.web;
 
 import com.streamhub.model.StreamingSession;
-import com.streamhub.provider.amazon.AmazonSession;
-import com.streamhub.provider.hbo.HBOSession;
-import com.streamhub.provider.netflix.NetflixSession;
-import com.streamhub.provider.netflix.VideoQuality;
 import com.streamhub.service.StreamingService;
 import com.streamhub.web.dto.ContentDto;
 import com.streamhub.web.dto.PlayRequest;
@@ -49,46 +45,8 @@ public class StreamingController {
 
     @PostMapping("/play")
     public ResponseEntity<PlayResponse> play(@RequestBody PlayRequest request) {
-        StreamingSession session = createProviderSession(request);
-        String sessionId = streamingService.startStreaming(request.provider(), session);
-
-        String quality = request.provider().equals("netflix") ? request.quality() : null;
-
-        return ResponseEntity.ok(new PlayResponse(
-                sessionId,
-                request.provider(),
-                request.title(),
-                "playing",
-                quality
-        ));
-    }
-
-    private StreamingSession createProviderSession(PlayRequest request) {
-        return switch (request.provider()) {
-            case "netflix" -> new NetflixSession(
-                    request.contentId(),
-                    request.title(),
-                    request.userId(),
-                    parseQuality(request.quality())  // Netflix-specific: must pass quality
-            );
-            case "hbo" -> new HBOSession(
-                    request.contentId(),
-                    request.title(),
-                    request.userId()
-            );
-            case "amazon" -> new AmazonSession(
-                    request.contentId(),
-                    request.title(),
-                    request.userId()
-            );
-            default -> throw new IllegalArgumentException("Unknown provider: " + request.provider());
-        };
-    }
-
-    private VideoQuality parseQuality(String quality) {
-        if (quality == null || quality.isBlank()) {
-            return VideoQuality.HD;
-        }
-        return VideoQuality.valueOf(quality);
+        StreamingSession session = request.session();
+        String sessionId = streamingService.startStreaming(session.getProviderType(), session);
+        return ResponseEntity.ok(new PlayResponse(sessionId, "playing", session));
     }
 }

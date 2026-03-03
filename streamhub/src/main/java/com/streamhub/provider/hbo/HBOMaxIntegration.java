@@ -13,10 +13,7 @@ public class HBOMaxIntegration implements StreamingProvider {
 
     @Override
     public String startSession(StreamingSession session) {
-        log.info("Starting streaming session for {} on HBO Max...", session.title());
-        log.debug("HBO session details - contentId: {}, userId: {}",
-                session.contentId(), session.userId());
-
+        log.info("Starting HBO Max session: {}", session);
         String sessionId = "HBO-" + UUID.randomUUID().toString().substring(0, 5).toUpperCase();
         log.info("Session started: {}", sessionId);
         return sessionId;

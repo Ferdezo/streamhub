@@ -13,10 +13,7 @@ public class AmazonPrimeIntegration implements StreamingProvider {
 
     @Override
     public String startSession(StreamingSession session) {
-        log.info("Starting streaming session for {} on Amazon Prime...", session.title());
-        log.debug("Amazon session details - contentId: {}, userId: {}",
-                session.contentId(), session.userId());
-
+        log.info("Starting Amazon Prime session: {}", session);
         String sessionId = "PRIME-" + UUID.randomUUID().toString().substring(0, 5).toUpperCase();
         log.info("Session started: {}", sessionId);
         return sessionId;

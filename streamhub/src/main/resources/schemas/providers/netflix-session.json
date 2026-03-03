@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "javaType": "com.streamhub.generated.NetflixSession",
+  "javaInterfaces": ["com.streamhub.model.StreamingSession"],
+  "properties": {
+    "providerType": {
+      "type": "string",
+      "title": "Provider",
+      "default": "netflix"
+    },
+    "contentId": {
+      "type": "string",
+      "title": "Content ID"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "userId": {
+      "type": "string",
+      "title": "User"
+    },
+    "quality": {
+      "type": "string",
+      "title": "Quality",
+      "javaType": "com.streamhub.generated.VideoQuality",
+      "enum": ["SD", "HD", "FULL_HD", "UHD_4K", "AUTO"],
+      "enumTitles": ["SD", "HD", "Full HD", "4K UHD", "Auto"],
+      "default": "AUTO"
+    }
+  },
+  "required": ["contentId", "title", "userId"]
+}

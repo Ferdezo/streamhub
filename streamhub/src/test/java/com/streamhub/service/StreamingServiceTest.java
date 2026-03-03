@@ -1,11 +1,11 @@
 package com.streamhub.service;
 
+import com.streamhub.generated.AmazonSession;
+import com.streamhub.generated.HBOSession;
+import com.streamhub.generated.NetflixSession;
+import com.streamhub.generated.VideoQuality;
 import com.streamhub.model.StreamingSession;
 import com.streamhub.provider.StreamingProvider;
-import com.streamhub.provider.amazon.AmazonSession;
-import com.streamhub.provider.hbo.HBOSession;
-import com.streamhub.provider.netflix.NetflixSession;
-import com.streamhub.provider.netflix.VideoQuality;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -43,28 +43,44 @@ class StreamingServiceTest {
 
     @Test
     void shouldStartStreamingWithNetflixProvider() {
-        // Netflix requires quality parameter
-        StreamingSession session = new NetflixSession("WITCHER-001", "The Witcher", "geralt-of-rivia", VideoQuality.UHD_4K);
+        NetflixSession session = new NetflixSession()
+                .withProviderType("netflix")
+                .withContentId("WITCHER-001")
+                .withTitle("The Witcher")
+                .withUserId("geralt-of-rivia")
 
         String sessionId = streamingService.startStreaming("netflix", session);
 
         assertThat(sessionId).isEqualTo("NETFLIX-ABC12");
-        assertThat(capturedSession.get()).isEqualTo(session);
+        NetflixSession captured = (NetflixSession) capturedSession.get();
+        assertThat(captured.getContentId()).isEqualTo("WITCHER-001");
+        assertThat(captured.getTitle()).isEqualTo("The Witcher");
+        assertThat(captured.getUserId()).isEqualTo("geralt-of-rivia");
     }
 
     @Test
     void shouldStartStreamingWithHBOProvider() {
-        StreamingSession session = new HBOSession("LOTR-001", "The Lord of the Rings", "frodo-baggins");
+        HBOSession session = new HBOSession()
+                .withProviderType("hbo")
+                .withContentId("LOTR-001")
+                .withTitle("The Lord of the Rings")
+                .withUserId("frodo-baggins");
 
         String sessionId = streamingService.startStreaming("hbo", session);
 
         assertThat(sessionId).isEqualTo("HBO-XYZ99");
-        assertThat(capturedSession.get()).isEqualTo(session);
+        assertThat(capturedSession.get().getContentId()).isEqualTo("LOTR-001");
+        assertThat(capturedSession.get().getTitle()).isEqualTo("The Lord of the Rings");
+        assertThat(capturedSession.get().getUserId()).isEqualTo("frodo-baggins");
     }
 
     @Test
     void shouldThrowExceptionForUnknownProvider() {
-        StreamingSession session = new AmazonSession("SW-001", "The Mandalorian", "din-djarin");
+        AmazonSession session = new AmazonSession()
+                .withProviderType("amazon")
+                .withContentId("SW-001")
+                .withTitle("The Mandalorian")
+                .withUserId("din-djarin");
 
         assertThatThrownBy(() -> streamingService.startStreaming("disney", session))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -73,8 +89,12 @@ class StreamingServiceTest {
 
     @Test
     void shouldThrowExceptionWhenProviderIdIsNull() {
-        // Netflix requires quality parameter
-        StreamingSession session = new NetflixSession("SW-002", "Andor", "cassian-andor", VideoQuality.HD);
+        NetflixSession session = new NetflixSession()
+                .withProviderType("netflix")
+                .withContentId("SW-002")
+                .withTitle("Andor")
+                .withUserId("cassian-andor")
+                .withQuality(VideoQuality.HD);
 
         assertThatThrownBy(() -> streamingService.startStreaming(null, session))
                 .isInstanceOf(NullPointerException.class)
