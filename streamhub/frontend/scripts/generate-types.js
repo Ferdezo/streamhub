@@ -58,6 +58,14 @@ ${labelEntries}
 }
 
 function generateEnumConfig(enums) {
+  if (enums.size === 0) {
+    return `export const ENUM_CONFIG: Record<string, { values: readonly string[]; selectable: readonly string[]; labels: Record<string, string> }> = {};
+
+export const getEnumSelectable = (enumType: string): readonly string[] => [];
+
+export const getEnumLabel = (enumType: string, value: string): string => value;`;
+  }
+
   const entries = Array.from(enums.values()).map(e => {
     const selectable = e.values.filter(v => v !== e.defaultValue).map(v => `'${v}'`).join(', ');
     const labels = e.values.map(v => `    '${v}': '${e.labels[v]}'`).join(',\n');
@@ -178,9 +186,7 @@ function generateSessionFactory() {
   const session: Record<string, unknown> = { providerType };
 
   for (const field of config.fields) {
-    if (field === 'quality' && config.hasQuality) {
-      session[field] = params[field] ?? config.qualityDefault;
-    } else if (params[field] !== undefined) {
+    if (params[field] !== undefined) {
       session[field] = params[field];
     }
   }

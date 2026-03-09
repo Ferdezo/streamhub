@@ -76,7 +76,7 @@ function App() {
   const [selectedProvider, setSelectedProvider] = useState<string>('all');
   const [userId, setUserId] = useState<string>('geralt-of-rivia');
   const [player, setPlayer] = useState<PlayerState | null>(null);
-  const [selectedQuality, setSelectedQuality] = useState<string>('HD');
+  const [enumValues, setEnumValues] = useState<Record<string, string>>({});
 
   useEffect(() => {
     fetch(`${API_BASE}/providers`)
@@ -107,8 +107,11 @@ function App() {
       userId
     };
 
-    if (config.hasQuality) {
-      params.quality = selectedQuality;
+    for (const field of config.fields) {
+      const fieldConfig = SESSION_FIELDS[field as SessionFieldName];
+      if (fieldConfig?.isEnum) {
+        params[field] = enumValues[field] || (PROVIDER_CONFIG[providerType] as Record<string, unknown>)[`${field}Default`] as string;
+      }
     }
 
     const request: PlayRequest = { session: createSession(providerType, params) };
@@ -184,9 +187,16 @@ function App() {
                     <h3>{content.title}</h3>
                     <span className="provider-tag">{provider?.name}</span>
                   </div>
-                  {config?.hasQuality && (
-                    <EnumSelector field="quality" value={selectedQuality} onChange={setSelectedQuality} />
-                  )}
+                  {config?.fields
+                    .filter(f => SESSION_FIELDS[f as SessionFieldName]?.isEnum)
+                    .map(field => (
+                      <EnumSelector
+                        key={field}
+                        field={field as SessionFieldName}
+                        value={enumValues[field] || ''}
+                        onChange={v => setEnumValues(prev => ({ ...prev, [field]: v }))}
+                      />
+                    ))}
                   <div className="card-actions">
                     <button
                       className="play-btn"

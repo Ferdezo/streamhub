@@ -3,7 +3,6 @@ package com.streamhub.service;
 import com.streamhub.generated.AmazonSession;
 import com.streamhub.generated.HBOSession;
 import com.streamhub.generated.NetflixSession;
-import com.streamhub.generated.VideoQuality;
 import com.streamhub.model.StreamingSession;
 import com.streamhub.provider.StreamingProvider;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,7 +46,7 @@ class StreamingServiceTest {
                 .withProviderType("netflix")
                 .withContentId("WITCHER-001")
                 .withTitle("The Witcher")
-                .withUserId("geralt-of-rivia")
+                .withUserId("geralt-of-rivia");
 
         String sessionId = streamingService.startStreaming("netflix", session);
 
@@ -93,8 +92,7 @@ class StreamingServiceTest {
                 .withProviderType("netflix")
                 .withContentId("SW-002")
                 .withTitle("Andor")
-                .withUserId("cassian-andor")
-                .withQuality(VideoQuality.HD);
+                .withUserId("cassian-andor");
 
         assertThatThrownBy(() -> streamingService.startStreaming(null, session))
                 .isInstanceOf(NullPointerException.class)

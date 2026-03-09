@@ -19,14 +19,6 @@
     "userId": {
       "type": "string",
       "title": "User"
-    },
-    "quality": {
-      "type": "string",
-      "title": "Quality",
-      "javaType": "com.streamhub.generated.VideoQuality",
-      "enum": ["SD", "HD", "FULL_HD", "UHD_4K", "AUTO"],
-      "enumTitles": ["SD", "HD", "Full HD", "4K UHD", "Auto"],
-      "default": "AUTO"
     }
   },
   "required": ["contentId", "title", "userId"]
