@@ -20,7 +20,29 @@ JSON Schema (Single Source of Truth)
 - Maven 3.9+
 - Node.js 18+
 
-## Running the Application
+## Quick Start
+
+```bash
+cd streamhub
+make install    # Install frontend dependencies (first time only)
+make build      # Build backend and generate TypeScript types
+make run        # Start both backend and frontend
+```
+
+## Makefile Commands
+
+| Command | Description |
+|---------|-------------|
+| `make install` | Install frontend npm dependencies |
+| `make build` | Build backend and generate all types |
+| `make generate` | Regenerate Java and TypeScript from schemas |
+| `make run-backend` | Start Spring Boot (http://localhost:8080) |
+| `make run-frontend` | Start React dev server (http://localhost:3000) |
+| `make run` | Start both backend and frontend |
+| `make test` | Run backend tests |
+| `make clean` | Clean build artifacts |
+
+## Running Manually
 
 ### 1. Start Backend (Spring Boot)
 
@@ -188,7 +210,23 @@ Returns available content catalog.
 
 ## Adding a New Field
 
-1. Add field to JSON schema(s)
-2. Run `mvn compile` (regenerates Java)
-3. Run `npm run generate-types` (regenerates TypeScript)
-4. Both backend and frontend automatically handle the new field
+1. Add field to JSON schema(s) in `src/main/resources/schemas/providers/`
+2. Run `make generate` (regenerates Java and TypeScript)
+3. Both backend and frontend automatically handle the new field
+
+Example - adding `quality` enum to Netflix:
+
+```json
+{
+  "quality": {
+    "type": "string",
+    "title": "Quality",
+    "javaType": "com.streamhub.generated.VideoQuality",
+    "enum": ["SD", "HD", "FULL_HD", "UHD_4K"],
+    "enumTitles": ["SD", "HD", "Full HD", "4K UHD"],
+    "default": "HD"
+  }
+}
+```
+
+After `make generate`, the frontend automatically shows a quality dropdown for Netflix content only.
