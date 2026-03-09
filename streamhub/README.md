@@ -1,17 +1,20 @@
 # StreamHub
 
-VOD aggregator platform demonstrating schema-driven architecture with JSON Schema as the single source of truth.
+VOD aggregator platform demonstrating **manual implementation** without code generation.
 
 ## Architecture
 
 ```
-JSON Schema (Single Source of Truth)
+Manual Implementation (No Single Source of Truth)
          │
-         ├──► Backend: Java classes generated via jsonschema2pojo
-         │              Polymorphic deserialization via Jackson
+         ├──► Backend: Hand-written Java classes
+         │              - NetflixSession.java
+         │              - HBOSession.java
+         │              - AmazonSession.java
+         │              - VideoQuality.java (enum)
          │
-         └──► Frontend: TypeScript types generated via generate-types.js
-                        Dynamic UI rendering based on schema metadata
+         └──► Frontend: Hand-written TypeScript types
+                        - generated.ts (manually maintained)
 ```
 
 ## Prerequisites
@@ -25,7 +28,7 @@ JSON Schema (Single Source of Truth)
 ```bash
 cd streamhub
 make install    # Install frontend dependencies (first time only)
-make build      # Build backend and generate TypeScript types
+make build      # Build backend
 make run        # Start both backend and frontend
 ```
 
@@ -34,8 +37,7 @@ make run        # Start both backend and frontend
 | Command | Description |
 |---------|-------------|
 | `make install` | Install frontend npm dependencies |
-| `make build` | Build backend and generate all types |
-| `make generate` | Regenerate Java and TypeScript from schemas |
+| `make build` | Build backend |
 | `make run-backend` | Start Spring Boot (http://localhost:8080) |
 | `make run-frontend` | Start React dev server (http://localhost:3000) |
 | `make run` | Start both backend and frontend |
@@ -67,93 +69,121 @@ Frontend runs at http://localhost:3000
 
 ```
 streamhub/
-├── src/main/resources/schemas/providers/   # JSON Schema - Single Source of Truth
-│   ├── netflix-session.json
-│   ├── hbo-session.json
-│   └── amazon-session.json
 ├── src/main/java/com/streamhub/
 │   ├── model/
 │   │   └── StreamingSession.java           # Common interface
-│   ├── generated/                          # Auto-generated from schemas
-│   │   ├── NetflixSession.java
-│   │   ├── HBOSession.java
-│   │   ├── AmazonSession.java
-│   │   └── VideoQuality.java
 │   ├── provider/
 │   │   ├── StreamingProvider.java
-│   │   ├── DefaultIntegration.java         # Template for new providers
-│   │   ├── netflix/NetflixIntegration.java
-│   │   ├── hbo/HBOMaxIntegration.java
-│   │   └── amazon/AmazonPrimeIntegration.java
+│   │   ├── DefaultIntegration.java
+│   │   ├── netflix/
+│   │   │   ├── NetflixSession.java         # Manual DTO
+│   │   │   ├── VideoQuality.java           # Manual enum
+│   │   │   └── NetflixIntegration.java
+│   │   ├── hbo/
+│   │   │   ├── HBOSession.java             # Manual DTO
+│   │   │   └── HBOMaxIntegration.java
+│   │   └── amazon/
+│   │       ├── AmazonSession.java          # Manual DTO
+│   │       └── AmazonPrimeIntegration.java
 │   ├── config/
-│   │   ├── PolymorphicSessionObjectMapper.java  # Jackson polymorphic config
+│   │   ├── PolymorphicSessionObjectMapper.java
 │   │   └── WebConfig.java
 │   ├── service/StreamingService.java
 │   └── web/
 │       ├── StreamingController.java
 │       └── dto/
-│           ├── PlayRequest.java            # Contains StreamingSession
-│           └── PlayResponse.java           # Returns StreamingSession
+│           ├── PlayRequest.java
+│           └── PlayResponse.java
 └── frontend/
-    ├── scripts/generate-types.js           # TypeScript generator
     └── src/
         ├── types/
-        │   ├── generated.ts                # Auto-generated from schemas
+        │   ├── generated.ts                # Manual TypeScript types
         │   └── api.ts
-        └── App.tsx                         # Schema-driven UI
-```
+        └── App.tsx
 
-## Adding a New Provider
+## Adding a New Field (e.g., `bitrate` to Netflix)
 
-### 1. Create JSON Schema
+**With manual implementation, you must modify multiple files:**
 
-```bash
-# src/main/resources/schemas/providers/disney-session.json
-```
-
-```json
-{
-  "type": "object",
-  "javaType": "com.streamhub.generated.DisneySession",
-  "javaInterfaces": ["com.streamhub.model.StreamingSession"],
-  "properties": {
-    "providerType": { "type": "string", "default": "disney" },
-    "contentId": { "type": "string" },
-    "title": { "type": "string" },
-    "userId": { "type": "string" }
-  },
-  "required": ["contentId", "title", "userId"]
-}
-```
-
-### 2. Create Provider Integration
-
+### 1. Java Session Class
 ```java
-// Using DefaultIntegration (simplest)
-providers.put("disney", new DefaultIntegration("Disney+"));
+// src/main/java/com/streamhub/provider/netflix/NetflixSession.java
+private Integer bitrate;
 
-// Or custom implementation
-public class DisneyIntegration implements StreamingProvider {
-    @Override
-    public String startSession(StreamingSession session) {
-        log.info("Starting Disney+ session: {}", session);
-        return "DISNEY-" + UUID.randomUUID().toString().substring(0, 5).toUpperCase();
-    }
+public Integer getBitrate() { return bitrate; }
+public void setBitrate(Integer bitrate) { this.bitrate = bitrate; }
+public NetflixSession withBitrate(Integer bitrate) {
+    this.bitrate = bitrate;
+    return this;
 }
 ```
 
-### 3. Register Provider
-
-Add to `StreamingConfig` providers map and controller endpoints.
-
-### 4. Regenerate Frontend Types
-
-```bash
-cd frontend
-npm run generate-types
+### 2. TypeScript Interface
+```typescript
+// frontend/src/types/generated.ts
+export interface NetflixSession {
+  providerType?: 'netflix';
+  contentId: string;
+  title: string;
+  userId: string;
+  quality?: VideoQuality;
+  bitrate?: number;  // ADD THIS
+}
 ```
 
-Frontend automatically adapts - no code changes needed.
+### 3. TypeScript PROVIDER_CONFIG
+```typescript
+// frontend/src/types/generated.ts
+'netflix': {
+  interfaceName: 'NetflixSession',
+  fields: ['contentId', 'title', 'userId', 'quality', 'bitrate'] as const,  // ADD 'bitrate'
+  hasQuality: true,
+  qualityDefault: 'HD'
+}
+```
+
+### 4. TypeScript SESSION_FIELDS
+```typescript
+// frontend/src/types/generated.ts
+bitrate: {
+  label: 'Bitrate',
+  isEnum: false,
+  enumType: undefined,
+  providers: ['netflix'] as const
+}
+```
+
+### 5. Update toString() in Java
+```java
+// NetflixSession.java
+@Override
+public String toString() {
+    return "NetflixSession{" +
+            "providerType='" + providerType + '\'' +
+            ", contentId='" + contentId + '\'' +
+            ", title='" + title + '\'' +
+            ", userId='" + userId + '\'' +
+            ", quality=" + quality +
+            ", bitrate=" + bitrate +  // ADD THIS
+            '}';
+}
+```
+
+**Total: 5 files to modify for one field!**
+
+## Adding a New Enum Field
+
+Even more work required:
+
+1. Create Java enum class
+2. Add field to Java session class (getter, setter, builder method)
+3. Add TypeScript type union
+4. Add to ENUM_CONFIG with values, selectable, labels
+5. Add to interface
+6. Add to PROVIDER_CONFIG fields
+7. Add to SESSION_FIELDS with isEnum: true
+
+**Total: 7+ locations to modify!**
 
 ## API
 
@@ -195,38 +225,13 @@ Returns available streaming providers.
 
 Returns available content catalog.
 
-## Schema-Driven Features
+## The Problem with Manual Approach
 
-### Backend
-- **jsonschema2pojo**: Generates Java classes from JSON schemas
-- **Jackson Polymorphic**: Auto-discovers `StreamingSession` implementations
-- **PolymorphicSessionObjectMapper**: Registers subtypes based on `providerType`
+| Change | Files to Modify |
+|--------|-----------------|
+| Add simple field to one provider | 5 files |
+| Add enum field to one provider | 7+ files |
+| Add field to all providers | 15+ files |
+| Rename a field | All files containing the field |
 
-### Frontend
-- **generate-types.js**: Generates TypeScript from schemas
-- **SESSION_FIELDS**: Field metadata (labels, types, providers)
-- **PROVIDER_CONFIG**: Provider capabilities (hasQuality, etc.)
-- **Dynamic rendering**: UI adapts to schema changes automatically
-
-## Adding a New Field
-
-1. Add field to JSON schema(s) in `src/main/resources/schemas/providers/`
-2. Run `make generate` (regenerates Java and TypeScript)
-3. Both backend and frontend automatically handle the new field
-
-Example - adding `quality` enum to Netflix:
-
-```json
-{
-  "quality": {
-    "type": "string",
-    "title": "Quality",
-    "javaType": "com.streamhub.generated.VideoQuality",
-    "enum": ["SD", "HD", "FULL_HD", "UHD_4K"],
-    "enumTitles": ["SD", "HD", "Full HD", "4K UHD"],
-    "default": "HD"
-  }
-}
-```
-
-After `make generate`, the frontend automatically shows a quality dropdown for Netflix content only.
+**This is why schema-driven approaches exist** - to maintain a Single Source of Truth and generate code automatically.
