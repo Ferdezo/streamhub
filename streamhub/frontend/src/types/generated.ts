@@ -2,12 +2,35 @@
 // When adding/changing fields, you must update:
 // 1. This file (TypeScript types)
 // 2. Java session classes (NetflixSession.java, HBOSession.java, AmazonSession.java)
+// 3. Java enum if adding enum values (VideoQuality.java)
 
-export const ENUM_CONFIG: Record<string, { values: readonly string[]; selectable: readonly string[]; labels: Record<string, string> }> = {};
+export type VideoQuality = 'SD' | 'HD' | 'FULL_HD' | 'UHD_4K';
 
-export const getEnumSelectable = (enumType: string): readonly string[] => [];
+const VIDEOQUALITY_LABELS: Record<VideoQuality, string> = {
+  'SD': 'SD',
+  'HD': 'HD',
+  'FULL_HD': 'Full HD',
+  'UHD_4K': '4K UHD'
+};
 
-export const getEnumLabel = (enumType: string, value: string): string => value;
+export const ENUM_CONFIG = {
+  'VideoQuality': {
+    values: ['SD', 'HD', 'FULL_HD', 'UHD_4K'] as const,
+    selectable: ['SD', 'FULL_HD', 'UHD_4K'] as const,
+    labels: {
+      'SD': 'SD',
+      'HD': 'HD',
+      'FULL_HD': 'Full HD',
+      'UHD_4K': '4K UHD'
+    } as Record<string, string>
+  }
+} as const;
+
+export const getEnumSelectable = (enumType: string): readonly string[] =>
+  ENUM_CONFIG[enumType as keyof typeof ENUM_CONFIG]?.selectable ?? [];
+
+export const getEnumLabel = (enumType: string, value: string): string =>
+  ENUM_CONFIG[enumType as keyof typeof ENUM_CONFIG]?.labels[value] ?? value;
 
 export interface AmazonSession {
   providerType?: 'amazon';
@@ -28,6 +51,7 @@ export interface NetflixSession {
   contentId: string;
   title: string;
   userId: string;
+  quality?: VideoQuality;
 }
 
 export type StreamingSession = AmazonSession | HBOSession | NetflixSession;
@@ -47,9 +71,9 @@ export const PROVIDER_CONFIG = {
   },
   'netflix': {
     interfaceName: 'NetflixSession',
-    fields: ['contentId', 'title', 'userId'] as const,
-    hasQuality: false,
-    qualityDefault: undefined
+    fields: ['contentId', 'title', 'userId', 'quality'] as const,
+    hasQuality: true,
+    qualityDefault: 'HD'
   }
 } as const;
 
@@ -80,6 +104,12 @@ export const SESSION_FIELDS = {
     isEnum: false,
     enumType: undefined,
     providers: ['amazon', 'hbo', 'netflix'] as const
+  },
+  quality: {
+    label: 'Quality',
+    isEnum: true,
+    enumType: 'VideoQuality',
+    providers: ['netflix'] as const
   }
 } as const;
 

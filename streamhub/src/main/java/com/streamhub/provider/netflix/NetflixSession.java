@@ -8,14 +8,16 @@ public class NetflixSession implements StreamingSession {
     private String contentId;
     private String title;
     private String userId;
+    private VideoQuality quality = VideoQuality.HD;
 
     public NetflixSession() {}
 
-    public NetflixSession(String providerType, String contentId, String title, String userId) {
+    public NetflixSession(String providerType, String contentId, String title, String userId, VideoQuality quality) {
         this.providerType = providerType;
         this.contentId = contentId;
         this.title = title;
         this.userId = userId;
+        this.quality = quality;
     }
 
     @Override
@@ -74,6 +76,19 @@ public class NetflixSession implements StreamingSession {
         return this;
     }
 
+    public VideoQuality getQuality() {
+        return quality;
+    }
+
+    public void setQuality(VideoQuality quality) {
+        this.quality = quality;
+    }
+
+    public NetflixSession withQuality(VideoQuality quality) {
+        this.quality = quality;
+        return this;
+    }
+
     @Override
     public String toString() {
         return "NetflixSession{" +
@@ -81,6 +96,7 @@ public class NetflixSession implements StreamingSession {
                 ", contentId='" + contentId + '\'' +
                 ", title='" + title + '\'' +
                 ", userId='" + userId + '\'' +
+                ", quality=" + quality +
                 '}';
     }
 }
