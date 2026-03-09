@@ -14,8 +14,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build",
-    "generate-types": "node scripts/generate-types.js"
+    "build": "react-scripts build"
   },
   "proxy": "http://localhost:8080",
   "browserslist": {

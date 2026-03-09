@@ -68,26 +68,6 @@
                     <argLine>-XX:+EnableDynamicAgentLoading</argLine>
                 </configuration>
             </plugin>
-            <plugin>
-                <groupId>org.jsonschema2pojo</groupId>
-                <artifactId>jsonschema2pojo-maven-plugin</artifactId>
-                <version>1.2.1</version>
-                <configuration>
-                    <sourceDirectory>${project.basedir}/src/main/resources/schemas</sourceDirectory>
-                    <targetPackage>com.streamhub.generated</targetPackage>
-                    <generateBuilders>true</generateBuilders>
-                    <includeConstructors>true</includeConstructors>
-                    <includeAllPropertiesConstructor>true</includeAllPropertiesConstructor>
-                    <annotationStyle>jackson2</annotationStyle>
-                </configuration>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>generate</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
         </plugins>
     </build>
 </project>

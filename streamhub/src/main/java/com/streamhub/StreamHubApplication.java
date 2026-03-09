@@ -2,9 +2,9 @@ package com.streamhub;
 
 import java.util.Map;
 
-import com.streamhub.generated.AmazonSession;
-import com.streamhub.generated.HBOSession;
-import com.streamhub.generated.NetflixSession;
+import com.streamhub.provider.amazon.AmazonSession;
+import com.streamhub.provider.hbo.HBOSession;
+import com.streamhub.provider.netflix.NetflixSession;
 import com.streamhub.model.StreamingSession;
 import com.streamhub.provider.StreamingProvider;
 import com.streamhub.provider.amazon.AmazonPrimeIntegration;
