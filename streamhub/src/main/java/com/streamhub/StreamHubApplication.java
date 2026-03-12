@@ -6,19 +6,17 @@ import com.streamhub.generated.AmazonSession;
 import com.streamhub.generated.HBOSession;
 import com.streamhub.generated.NetflixSession;
 import com.streamhub.model.StreamingSession;
+import com.streamhub.provider.DefaultIntegration;
 import com.streamhub.provider.StreamingProvider;
-import com.streamhub.provider.amazon.AmazonPrimeIntegration;
-import com.streamhub.provider.hbo.HBOMaxIntegration;
-import com.streamhub.provider.netflix.NetflixIntegration;
 import com.streamhub.service.StreamingService;
 
 public class StreamHubApplication {
 
     public static void main(String[] args) {
         Map<String, StreamingProvider> providers = Map.of(
-                "netflix", new NetflixIntegration(),
-                "hbo", new HBOMaxIntegration(),
-                "amazon", new AmazonPrimeIntegration()
+                "netflix", new DefaultIntegration("Netflix"),
+                "hbo", new DefaultIntegration("HBO Max"),
+                "amazon", new DefaultIntegration("Amazon Prime")
         );
 
         StreamingService streamingService = new StreamingService(providers);
