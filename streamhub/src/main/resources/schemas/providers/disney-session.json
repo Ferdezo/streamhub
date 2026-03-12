@@ -2,11 +2,15 @@
   "type": "object",
   "javaType": "com.streamhub.generated.DisneySession",
   "javaInterfaces": ["com.streamhub.model.StreamingSession"],
+  "providerMetadata": {
+    "displayName": "Disney+",
+    "color": "#113CCF"
+  },
   "properties": {
     "providerType": {
       "type": "string",
       "title": "Provider",
-      "default": "amazon"
+      "default": "disney"
     },
     "contentId": {
       "type": "string",
