@@ -1,5 +1,6 @@
 package com.streamhub.web;
 
+import com.streamhub.config.SchemaDiscoveryService;
 import com.streamhub.model.StreamingSession;
 import com.streamhub.service.StreamingService;
 import com.streamhub.web.dto.ContentDto;
@@ -17,18 +18,20 @@ import java.util.List;
 public class StreamingController {
 
     private final StreamingService streamingService;
+    private final SchemaDiscoveryService schemaDiscoveryService;
 
-    public StreamingController(StreamingService streamingService) {
+    public StreamingController(StreamingService streamingService,
+                               SchemaDiscoveryService schemaDiscoveryService) {
         this.streamingService = streamingService;
+        this.schemaDiscoveryService = schemaDiscoveryService;
     }
 
     @GetMapping("/providers")
     public List<ProviderDto> getProviders() {
-        return List.of(
-                new ProviderDto("netflix", "Netflix", "#E50914"),
-                new ProviderDto("hbo", "HBO Max", "#5822B4"),
-                new ProviderDto("amazon", "Amazon Prime", "#00A8E1")
-        );
+        return schemaDiscoveryService.discoverProviders()
+                .stream()
+                .map(info -> new ProviderDto(info.id(), info.displayName(), info.color()))
+                .toList();
     }
 
     @GetMapping("/catalog")

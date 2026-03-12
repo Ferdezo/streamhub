@@ -2,6 +2,10 @@
   "type": "object",
   "javaType": "com.streamhub.generated.NetflixSession",
   "javaInterfaces": ["com.streamhub.model.StreamingSession"],
+  "providerMetadata": {
+    "displayName": "Netflix",
+    "color": "#E50914"
+  },
   "properties": {
     "providerType": {
       "type": "string",
